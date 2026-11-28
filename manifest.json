@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "DashCraft Mod Loader",
+  "version": "1.0.0",
+  "description": "Unified Mod Loader for DashCraft.io (Track Overrider, DashMap, Grid Size Tools)",
+  "icons": {
+    "128": "icon.png"
+  },
+  "action": {
+    "default_icon": "icon.png",
+    "default_title": "DashCraft Mod Loader",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "*://dashcraft.io/*",
+    "*://*.dashcraft.io/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ruleset",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://dashcraft.io/*"],
+      "js": [
+        "loader.js",
+        "mod-overrider.js",
+        "mod-dashmap-main.js",
+        "mod-gridsize.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://dashcraft.io/*"],
+      "js": [
+        "bridge.js",
+        "mod-dashmap-ui.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
