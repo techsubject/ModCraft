@@ -46,7 +46,7 @@
       "matches": ["*://dashcraft.io/*"],
       "js": [
         "bridge.js",
-        "mod-dashmap-ui.js"
+        "Mods/DashMap/mod-dashmap-ui.js"
       ],
       "run_at": "document_start"
     }
