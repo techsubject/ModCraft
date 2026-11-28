@@ -175,7 +175,6 @@
                 ctx.lineWidth = 1;
             }
             else if (id == 8 || id == 52 || id == 53 || id == 75 || id == 62 || id == 79 || id == 77) {
-                ctx.rotate(Math.PI);
                 ctx.fillStyle = road;
                 ctx.beginPath();
                 ctx.arc(45, 45, 90, Math.PI, Math.PI / 2 * 3);
@@ -872,6 +871,7 @@
                 return;
             }
             else if (id == 156) {
+                ctx.rotate(Math.PI);
                 ctx.fillStyle = road;
                 ctx.beginPath();
                 ctx.arc(-60, -60, 120, 0, Math.PI / 2);
