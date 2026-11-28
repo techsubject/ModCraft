@@ -1,7 +1,8 @@
 const DEFAULT_MODS = {
   overrider: true,
-  dashmap: true,
-  gridsize: true
+  dashmap: false,
+  gridsize: true,
+  skinunlocker: false
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
