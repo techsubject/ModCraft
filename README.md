@@ -1,2 +1,8 @@
 # ModCraft
 A mod menu/loader for dashcraft.io
+
+## Current Mods:
+ - Track Editor Tools by [TheMoonIsCheese](https://github.com/themoonischeese/).
+ - Grid Size Changer by [Phantomlnfinity](https://github.com/phantomlnfinity/).
+ - DashMap by [TheMoonIsCheese](https://github.com/themoonischeese/).
+ - Skin Unlocker by [3lectr0N!nj@](https://github.com/3lectr0Ninja).
