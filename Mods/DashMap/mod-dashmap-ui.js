@@ -617,6 +617,9 @@
                 ctx.fillStyle = border; ctx.fillRect(-30, 29, 30, 1); ctx.fillRect(30, -30, 1, 30);
             }
             else if (id == 96 || id == 97) {
+                if (id == 97) {
+                    ctx.rotate(Math.PI);
+                }
                 ctx.strokeStyle = border; ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
                 ctx.fillStyle = tube; ctx.beginPath(); ctx.arc(0, 0, 15, Math.PI, 0); ctx.lineTo(15, -45);
@@ -871,7 +874,6 @@
                 return;
             }
             else if (id == 156) {
-                ctx.rotate(Math.PI);
                 ctx.fillStyle = road;
                 ctx.beginPath();
                 ctx.arc(-60, -60, 120, 0, Math.PI / 2);
