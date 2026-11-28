@@ -35,9 +35,9 @@
       "matches": ["*://dashcraft.io/*"],
       "js": [
         "loader.js",
-        "mod-overrider.js",
-        "mod-dashmap-main.js",
-        "mod-gridsize.js"
+        "Mods/mod-overrider.js",
+        "Mods/mod-dashmap-main.js",
+        "Mods/mod-gridsize.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
