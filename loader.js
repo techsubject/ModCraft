@@ -3,7 +3,7 @@
   if (window.__DCModLoader) return;
 
   const STORAGE_KEY = "__dc_mod_loader_state";
-  const DEFAULTS = { overrider: true, dashmap: true, gridsize: true };
+  const DEFAULTS = { overrider: true, dashmap: true, gridsize: true, skinunlocker: false };
 
   function readState() {
     try {
@@ -62,19 +62,22 @@
       }
     }
 
-    const response = await Loader.realFetch(reqInput, reqOptions);
+    let currentResponse = await Loader.realFetch(reqInput, reqOptions);
     const url = typeof reqInput === "string" ? reqInput : reqInput?.url || "";
 
     for (const hook of responseHooks) {
       if (!Loader.isEnabled(hook.modId)) continue;
       try {
-        hook.fn(response, url);
+        const modified = await hook.fn(currentResponse, url);
+        if (modified instanceof Response) {
+          currentResponse = modified;
+        }
       } catch (err) {
         console.warn(`[ModLoader:${hook.modId}] Response hook error:`, err);
       }
     }
 
-    return response;
+    return currentResponse;
   };
 
   window.addEventListener("message", (e) => {
