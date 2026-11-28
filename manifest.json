@@ -37,7 +37,8 @@
         "loader.js",
         "Mods/mod-overrider.js",
         "Mods/DashMap/mod-dashmap-main.js",
-        "Mods/mod-gridsize.js"
+        "Mods/mod-gridsize.js",
+        "Mods/mod-skinunlocker.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
