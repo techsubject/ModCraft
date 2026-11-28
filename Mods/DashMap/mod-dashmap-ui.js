@@ -874,6 +874,7 @@
                 return;
             }
             else if (id == 156) {
+                ctx.rotate(Math.PI);
                 ctx.fillStyle = road;
                 ctx.beginPath();
                 ctx.arc(-60, -60, 120, 0, Math.PI / 2);
