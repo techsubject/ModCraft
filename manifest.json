@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DashCraft Mod Loader",
   "version": "1.0.0",
-  "description": "Unified Mod Loader for DashCraft.io (Track Overrider, DashMap, Grid Size Tools)",
+  "description": "Unified Mod Loader for DashCraft.io, featuring tools by TheMoonIsCheese, TechSubject, Phantomlnfinity, and 3lectr0N!nj@.",
   "icons": {
     "128": "icon.png"
   },
