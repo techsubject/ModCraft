@@ -36,7 +36,7 @@
       "js": [
         "loader.js",
         "Mods/mod-overrider.js",
-        "Mods/mod-dashmap-main.js",
+        "Mods/DashMap/mod-dashmap-main.js",
         "Mods/mod-gridsize.js"
       ],
       "run_at": "document_start",
