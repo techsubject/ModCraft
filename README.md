@@ -6,3 +6,4 @@ A mod menu/loader for dashcraft.io
  - Grid Size Changer by [Phantomlnfinity](https://github.com/phantomlnfinity/).
  - DashMap by [TheMoonIsCheese](https://github.com/themoonischeese/).
  - Skin Unlocker by [3lectr0N!nj@](https://github.com/3lectr0Ninja).
+ - Account Switcher by [Phantomlnfinity](https://github.com/phantomlnfinity/).
