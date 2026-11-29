@@ -3,7 +3,7 @@
   if (window.__DCModLoader) return;
 
   const STORAGE_KEY = "__dc_mod_loader_state";
-  const DEFAULTS = { overrider: true, dashmap: true, gridsize: true, skinunlocker: false };
+  const DEFAULTS = { overrider: true, dashmap: true, gridsize: true, accounts: true, skinunlocker: false };
 
   function readState() {
     try {
@@ -17,6 +17,7 @@
   const state = readState();
   const requestHooks = [];
   const responseHooks = [];
+  const bundlePatchers = [];
   const stateListeners = new Set();
 
   const Loader = {
@@ -38,6 +39,9 @@
     registerFetchHook({ modId, onRequest, onResponse }) {
       if (onRequest) requestHooks.push({ modId, fn: onRequest });
       if (onResponse) responseHooks.push({ modId, fn: onResponse });
+    },
+    registerBundlePatcher(modId, patchFn) {
+      bundlePatchers.push({ modId, fn: patchFn });
     },
     realFetch: window.fetch.bind(window)
   };
@@ -101,12 +105,18 @@
     return origAddEventListener.call(this, type, listener, options);
   };
 
-  // In-Game Track Overrider Menu (Press TAB)
+  // Shared live variables for the patched game bundle
+  window.__DCGridState = {
+    gridSize: 15,
+    rotationAngle: 90
+  };
+
+  // In-Game Mod Menu (Press TAB)
   let hubVisible = false;
   document.addEventListener("keydown", (e) => {
     if (e.key === "Tab") {
       e.preventDefault();
-      if (!Loader.isEnabled("overrider")) return;
+      if (!Loader.isEnabled("overrider") && !Loader.isEnabled("gridsize") && !Loader.isEnabled("accounts")) return;
       hubVisible = !hubVisible;
       const card = document.getElementById("dcHubCard");
       if (card) card.classList.toggle("dc-hidden", !hubVisible);
@@ -124,7 +134,7 @@
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       }
       #dcHubCard {
-        position: absolute; top: 20px; left: 20px; width: 288px;
+        position: absolute; top: 20px; left: 20px; width: 312px;
         background: rgba(15, 23, 42, 0.88);
         backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
         border: 1px solid rgba(148, 163, 184, 0.2);
@@ -154,12 +164,26 @@
         border: 1px solid rgba(148, 163, 184, 0.24);
         border-radius: 6px; padding: 2px 6px;
       }
+      .dc-tabs {
+        display: flex; gap: 4px; padding: 8px 12px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      }
+      .dc-tab {
+        flex: 1; padding: 7px 6px; font-size: 11px; font-weight: 600;
+        color: #94a3b8; background: transparent; border: none;
+        border-bottom: 2px solid transparent; cursor: pointer;
+        transition: color 0.15s, border-color 0.15s;
+      }
+      .dc-tab:hover { color: #e2e8f0; }
+      .dc-tab.active { color: #38bdf8; border-bottom-color: #38bdf8; }
+      .dc-tab.dc-tab-hidden { display: none; }
       .dc-panel {
+        display: none;
         padding: 12px 14px 14px;
-        display: flex;
         flex-direction: column;
         gap: 8px;
       }
+      .dc-panel.active { display: flex; }
       .dc-row {
         display: flex; align-items: center; justify-content: space-between;
         padding: 8px 10px; border-radius: 10px;
@@ -183,6 +207,38 @@
       }
       .dc-row.active .dc-switch { background: #0ea5e9; }
       .dc-row.active .dc-knob { transform: translateX(15px); background: #fff; }
+      .dc-stepper { display: flex; align-items: center; gap: 6px; }
+      .dc-step-btn {
+        width: 24px; height: 24px; border-radius: 6px;
+        background: rgba(51, 65, 85, 0.8); color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        font-size: 13px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .dc-step-btn:hover { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
+      .dc-step-val {
+        min-width: 34px; text-align: center;
+        font-size: 12px; font-weight: 700; color: #38bdf8;
+      }
+      .dc-btn-group { display: flex; gap: 6px; }
+      .dc-btn {
+        flex: 1; padding: 7px 8px; border-radius: 8px;
+        background: rgba(56, 189, 248, 0.16); color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.32);
+        font-size: 11px; font-weight: 600; cursor: pointer;
+        transition: background 0.15s;
+      }
+      .dc-btn:hover { background: rgba(56, 189, 248, 0.28); }
+      .dc-btn.danger {
+        background: rgba(244, 63, 94, 0.15); color: #fda4af;
+        border-color: rgba(244, 63, 94, 0.3);
+      }
+      .dc-btn.danger:hover { background: rgba(244, 63, 94, 0.28); }
+      .dc-select {
+        width: 100%; box-sizing: border-box; background: rgba(2, 6, 23, 0.75);
+        border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 10px;
+        padding: 8px 10px; color: #f8fafc; font-size: 12px; outline: none;
+      }
     `;
     document.head.appendChild(style);
 
@@ -197,22 +253,51 @@
       <div class="dc-header">
         <div class="dc-title-wrap">
           <span class="dc-logo-dot"></span>
-          <span class="dc-title">Track Overrider</span>
+          <span class="dc-title">DashCraft Tools</span>
         </div>
         <span class="dc-kbd">TAB</span>
       </div>
+      <div class="dc-tabs">
+        <button class="dc-tab" data-tab="overrider">Overrider</button>
+        <button class="dc-tab" data-tab="gridsize">Grid / Rot</button>
+        <button class="dc-tab" data-tab="accounts">Accounts</button>
+      </div>
       <div class="dc-panel" id="dcPanel-overrider"></div>
+      <div class="dc-panel" id="dcPanel-gridsize"></div>
+      <div class="dc-panel" id="dcPanel-accounts"></div>
     `;
 
     root.appendChild(card);
     document.body.appendChild(root);
 
-    Loader.onStateChange((newState) => {
-      if (!newState.overrider) {
+    const switchTab = (tabId) => {
+      card.querySelectorAll(".dc-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      card.querySelectorAll(".dc-panel").forEach((p) => p.classList.toggle("active", p.id === `dcPanel-${tabId}`));
+    };
+
+    card.querySelectorAll(".dc-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    const syncVisibleTabs = (s) => {
+      const order = ["overrider", "gridsize", "accounts"];
+      let firstEnabled = null;
+      order.forEach((id) => {
+        const enabled = Boolean(s[id]);
+        const tabBtn = card.querySelector(`.dc-tab[data-tab="${id}"]`);
+        if (tabBtn) tabBtn.classList.toggle("dc-tab-hidden", !enabled);
+        if (enabled && !firstEnabled) firstEnabled = id;
+      });
+      const currentActive = card.querySelector(".dc-tab.active:not(.dc-tab-hidden)");
+      if (!currentActive && firstEnabled) switchTab(firstEnabled);
+      if (!firstEnabled) {
         hubVisible = false;
         card.classList.add("dc-hidden");
       }
-    });
+    };
+
+    syncVisibleTabs(Loader.state);
+    Loader.onStateChange(syncVisibleTabs);
 
     window.dispatchEvent(new Event("DC_HUB_READY"));
   }
@@ -222,4 +307,70 @@
   } else {
     buildHubUI();
   }
+
+  // Bundle patcher runner (waits for all mod scripts to register first)
+  async function runBundlePatchers() {
+    if (document.readyState === "loading") {
+      await new Promise((resolve) => addEventListener("DOMContentLoaded", resolve, { once: true }));
+    }
+
+    const activePatchers = bundlePatchers.filter((p) => Loader.isEnabled(p.modId));
+    if (activePatchers.length === 0) return;
+
+    const scripts = Array.from(document.querySelectorAll("script[src]"));
+    const scriptEl =
+      scripts.find((s) => /\/remake\/assets\/index-.*\.js/i.test(s.src)) ||
+      scripts.find((s) => /\/assets\/index-.*\.js/i.test(s.src)) ||
+      scripts[0];
+
+    if (!scriptEl?.src) return;
+
+    const scriptUrl = scriptEl.src;
+    const scriptResponse = await Loader.realFetch(scriptUrl);
+    let scriptText = await scriptResponse.text();
+
+    const msgMatch = scriptText.match(/function (\w+)\(\w+,\w+\)\{let \w+=\w+\+\+;/);
+    const messageFunction = msgMatch ? msgMatch[1] : null;
+
+    scriptText = scriptText.replaceAll("import.meta.url", JSON.stringify(scriptUrl));
+
+    for (const patcher of activePatchers) {
+      try {
+        scriptText = patcher.fn(scriptText, { messageFunction, scriptUrl }) || scriptText;
+      } catch (err) {
+        console.warn(`[ModLoader:${patcher.modId}] Bundle patch error:`, err);
+      }
+    }
+
+    if (messageFunction) {
+      scriptText += `\nconst message = ${messageFunction};`;
+    } else {
+      scriptText += `\nconst message = (type, text) => console.log("[DashCraft Tools]", type, text);`;
+    }
+    scriptText += "\nexport { message };";
+    const allLines = scriptText.split("\n");
+    console.log("[ModLoader Line 5322]:", allLines[5321]);
+    const blobUrl = URL.createObjectURL(new Blob([scriptText], { type: "text/javascript" }));
+    const scriptElement = document.createElement("script");
+    scriptElement.type = "module";
+    document.head.appendChild(scriptElement);
+    scriptElement.src = blobUrl;
+
+    const game = await import(scriptElement.src);
+
+    const extensionVersion = "3.0.0\n6\n";
+    Loader.realFetch("https://dashcraft.io/version.txt?t=" + Date.now())
+      .then((r) => r.text())
+      .then((version) => {
+        const [main, sub] = version.split("\n");
+        if (version !== extensionVersion) {
+          game.message("error", `DashCraft Tools has not been updated for version ${main} (${sub}), so some mods may not work correctly.`);
+        } else {
+          game.message("success", "DashCraft Tools loaded.");
+        }
+      })
+      .catch(() => {});
+  }
+
+  runBundlePatchers();
 })();
