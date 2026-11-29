@@ -116,7 +116,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Tab") {
       e.preventDefault();
-      if (!Loader.isEnabled("overrider") && !Loader.isEnabled("gridsize") && !Loader.isEnabled("accounts")) return;
+      if (!Loader.isEnabled("overrider")) return;
       hubVisible = !hubVisible;
       const card = document.getElementById("dcHubCard");
       if (card) card.classList.toggle("dc-hidden", !hubVisible);
@@ -258,39 +258,19 @@
         <span class="dc-kbd">TAB</span>
       </div>
       <div class="dc-tabs">
-        <button class="dc-tab" data-tab="overrider">Overrider</button>
-        <button class="dc-tab" data-tab="gridsize">Grid / Rot</button>
-        <button class="dc-tab" data-tab="accounts">Accounts</button>
+        <button class="dc-tab active" data-tab="overrider">Overrider</button>
       </div>
-      <div class="dc-panel" id="dcPanel-overrider"></div>
-      <div class="dc-panel" id="dcPanel-gridsize"></div>
-      <div class="dc-panel" id="dcPanel-accounts"></div>
+      <div class="dc-panel active" id="dcPanel-overrider"></div>
     `;
 
     root.appendChild(card);
     document.body.appendChild(root);
 
-    const switchTab = (tabId) => {
-      card.querySelectorAll(".dc-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
-      card.querySelectorAll(".dc-panel").forEach((p) => p.classList.toggle("active", p.id === `dcPanel-${tabId}`));
-    };
-
-    card.querySelectorAll(".dc-tab").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
     const syncVisibleTabs = (s) => {
-      const order = ["overrider", "gridsize", "accounts"];
-      let firstEnabled = null;
-      order.forEach((id) => {
-        const enabled = Boolean(s[id]);
-        const tabBtn = card.querySelector(`.dc-tab[data-tab="${id}"]`);
-        if (tabBtn) tabBtn.classList.toggle("dc-tab-hidden", !enabled);
-        if (enabled && !firstEnabled) firstEnabled = id;
-      });
-      const currentActive = card.querySelector(".dc-tab.active:not(.dc-tab-hidden)");
-      if (!currentActive && firstEnabled) switchTab(firstEnabled);
-      if (!firstEnabled) {
+      const enabled = Boolean(s.overrider);
+      const tabBtn = card.querySelector('.dc-tab[data-tab="overrider"]');
+      if (tabBtn) tabBtn.classList.toggle("dc-tab-hidden", !enabled);
+      if (!enabled) {
         hubVisible = false;
         card.classList.add("dc-hidden");
       }
@@ -348,8 +328,7 @@
       scriptText += `\nconst message = (type, text) => console.log("[DashCraft Tools]", type, text);`;
     }
     scriptText += "\nexport { message };";
-    const allLines = scriptText.split("\n");
-    console.log("[ModLoader Line 5322]:", allLines[5321]);
+
     const blobUrl = URL.createObjectURL(new Blob([scriptText], { type: "text/javascript" }));
     const scriptElement = document.createElement("script");
     scriptElement.type = "module";
