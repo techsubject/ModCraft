@@ -1,7 +1,8 @@
 const DEFAULT_MODS = {
   overrider: true,
-  dashmap: false,
+  dashmap: true,
   gridsize: true,
+  accounts: true,
   skinunlocker: false
 };
 
@@ -28,6 +29,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       state[key] = !state[key];
       render();
       await chrome.storage.local.set({ dcMods: state });
+
+      // Enable rules.json only when at least one bundle mod is turned on
+      const anyBundleModEnabled = Boolean(state.gridsize || state.accounts);
+      await chrome.declarativeNetRequest.updateEnabledRulesets({
+        enableRulesetIds: anyBundleModEnabled ? ["ruleset"] : [],
+        disableRulesetIds: anyBundleModEnabled ? [] : ["ruleset"]
+      }).catch(() => {});
 
       // Notify active DashCraft tab immediately
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
