@@ -30,6 +30,9 @@
       }
     ]
   },
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": ["*://dashcraft.io/*"],
@@ -38,13 +41,15 @@
         "Mods/mod-overrider.js",
         "Mods/DashMap/mod-dashmap-main.js",
         "Mods/mod-gridsize.js",
-        "Mods/mod-skinunlocker.js"
+        "Mods/mod-skinunlocker.js",
+        "Mods/mod-accounts.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
       "matches": ["*://dashcraft.io/*"],
+      "css": ["modstyle.css"],
       "js": [
         "bridge.js",
         "Mods/DashMap/mod-dashmap-ui.js"
