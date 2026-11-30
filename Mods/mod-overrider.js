@@ -28,6 +28,20 @@
         (row || jsonEditor.forceNew.row)?.classList.toggle("active", jsonEditor.forceNew.value);
       }
     },
+    forcePublic: {
+      row: null,
+      value: false,
+      reset: (row) => {
+        jsonEditor.forcePublic.row = row;
+        jsonEditor.forcePublic.value = localStorage.getItem("forcePublicToggle") === "true";
+        row.classList.toggle("active", jsonEditor.forcePublic.value);
+      },
+      toggle: (row) => {
+        jsonEditor.forcePublic.value = !jsonEditor.forcePublic.value;
+        (row || jsonEditor.forcePublic.row)?.classList.toggle("active", jsonEditor.forcePublic.value);
+        localStorage.setItem("forcePublicToggle", jsonEditor.forcePublic.value);
+      }
+    },
     useFixData: {
       enabled: true,
       reset: (row) => {
@@ -225,6 +239,7 @@
     panel.appendChild(makeToggle("Override Pieces", "Replace track on save", jsonEditor.trackData.resetToggle, jsonEditor.trackData.toggle));
     panel.appendChild(makeToggle("Balance Sums", "Match piece count & coords", jsonEditor.useFixData.reset, jsonEditor.useFixData.toggle));
     panel.appendChild(makeToggle("Force New Track", "Save as a new track copy", jsonEditor.forceNew.reset, jsonEditor.forceNew.toggle));
+    panel.appendChild(makeToggle("Force Public", "Publish track on save", jsonEditor.forcePublic.reset, jsonEditor.forcePublic.toggle));
 
     const header = document.createElement("div");
     header.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:4px;";
@@ -262,8 +277,9 @@
       if (!["POST", "PUT", "PATCH"].includes(method) || !isRemakeTrackSaveUrl(url)) return null;
 
       const isForceNew = jsonEditor.forceNew.value;
+      const isForcePublic = jsonEditor.forcePublic.value;
       if (isForceNew) jsonEditor.forceNew.toggle();
-      if (!jsonEditor.trackData.override && !isForceNew) return null;
+      if (!jsonEditor.trackData.override && !isForceNew && !isForcePublic) return null;
 
       let body = options.body;
       if (!body && input instanceof Request) body = await input.clone().text();
@@ -273,6 +289,10 @@
       if (!json || !Array.isArray(json.trackPieces)) return null;
 
       if (jsonEditor.trackData.override) json = applyEditorOverrides(json);
+      if (isForcePublic) {
+        json.isPublic = true;
+        json.public = true;
+      }
 
       let targetUrl = url;
       let targetMethod = method;
@@ -320,12 +340,17 @@
 
   XMLHttpRequest.prototype.send = function (body) {
     const isMutating = ["POST", "PUT", "PATCH"].includes(this._dcMethod);
-    if (Loader.isEnabled("overrider") && isMutating && isRemakeTrackSaveUrl(this._dcUrl) && (jsonEditor.trackData.override || this._dcForceNew)) {
+    const isForcePublic = jsonEditor.forcePublic.value;
+    if (Loader.isEnabled("overrider") && isMutating && isRemakeTrackSaveUrl(this._dcUrl) && (jsonEditor.trackData.override || this._dcForceNew || isForcePublic)) {
       if (typeof body === "string") {
         try {
           let json = JSON.parse(body);
           if (json && Array.isArray(json.trackPieces)) {
             if (jsonEditor.trackData.override) json = applyEditorOverrides(json);
+            if (isForcePublic) {
+              json.isPublic = true;
+              json.public = true;
+            }
             if (this._dcForceNew) {
               delete json._id;
               updateStatusBadge("Created new track!", "valid");
