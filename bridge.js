@@ -1,6 +1,6 @@
 (() => {
   const STORAGE_KEY = "__dc_mod_loader_state";
-  const DEFAULTS = { overrider: true, dashmap: true, gridsize: true, accounts: true, skinunlocker: false };
+  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false};
 
   function syncToPage(mods) {
     const merged = { ...DEFAULTS, ...(mods || {}) };
