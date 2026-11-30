@@ -3,7 +3,7 @@
   if (window.__DCModLoader) return;
 
   const STORAGE_KEY = "__dc_mod_loader_state";
-  const DEFAULTS = { overrider: true, dashmap: true, gridsize: true, accounts: true, skinunlocker: false };
+  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false};
 
   function readState() {
     try {
@@ -116,7 +116,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Tab") {
       e.preventDefault();
-      if (!Loader.isEnabled("overrider")) return;
+      if (!Loader.isEnabled("overrider") && !Loader.isEnabled("audio")) return;
       hubVisible = !hubVisible;
       const card = document.getElementById("dcHubCard");
       if (card) card.classList.toggle("dc-hidden", !hubVisible);
@@ -258,19 +258,37 @@
         <span class="dc-kbd">TAB</span>
       </div>
       <div class="dc-tabs">
-        <button class="dc-tab active" data-tab="overrider">Overrider</button>
+        <button class="dc-tab active" data-tab="overrider">Track Overrider</button>
+        <button class="dc-tab" data-tab="audio">Audio</button>
       </div>
       <div class="dc-panel active" id="dcPanel-overrider"></div>
+      <div class="dc-panel" id="dcPanel-audio"></div>
     `;
 
     root.appendChild(card);
     document.body.appendChild(root);
 
+    const switchTab = (tabId) => {
+      card.querySelectorAll(".dc-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      card.querySelectorAll(".dc-panel").forEach((p) => p.classList.toggle("active", p.id === `dcPanel-${tabId}`));
+    };
+
+    card.querySelectorAll(".dc-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
     const syncVisibleTabs = (s) => {
-      const enabled = Boolean(s.overrider);
-      const tabBtn = card.querySelector('.dc-tab[data-tab="overrider"]');
-      if (tabBtn) tabBtn.classList.toggle("dc-tab-hidden", !enabled);
-      if (!enabled) {
+      const order = ["overrider", "audio"];
+      let firstEnabled = null;
+      order.forEach((id) => {
+        const enabled = Boolean(s[id]);
+        const tabBtn = card.querySelector(`.dc-tab[data-tab="${id}"]`);
+        if (tabBtn) tabBtn.classList.toggle("dc-tab-hidden", !enabled);
+        if (enabled && !firstEnabled) firstEnabled = id;
+      });
+      const currentActive = card.querySelector(".dc-tab.active:not(.dc-tab-hidden)");
+      if (!currentActive && firstEnabled) switchTab(firstEnabled);
+      if (!firstEnabled) {
         hubVisible = false;
         card.classList.add("dc-hidden");
       }
