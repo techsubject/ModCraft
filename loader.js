@@ -355,7 +355,7 @@
 
     const game = await import(scriptElement.src);
 
-    const extensionVersion = "3.0.0\n6\n";
+    const extensionVersion = "3.1.0\n7\n";
     Loader.realFetch("https://dashcraft.io/version.txt?t=" + Date.now())
       .then((r) => r.text())
       .then((version) => {
