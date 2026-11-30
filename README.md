@@ -1,5 +1,5 @@
 # ModCraft
-A mod menu/loader for dashcraft.io
+A mod menu/loader for Dashcraft.io
 
 ## Current Mods:
  - Track Editor Tools by [TheMoonIsCheese](https://github.com/themoonischeese/).
