@@ -1,9 +1,10 @@
 const DEFAULT_MODS = {
   overrider: true,
-  dashmap: true,
+  dashmap: false,
   gridsize: true,
   accounts: true,
-  skinunlocker: false
+  skinunlocker: false,
+  audio: false
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
