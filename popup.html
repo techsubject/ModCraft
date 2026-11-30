@@ -10,6 +10,7 @@
       color: #f8fafc;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       padding: 16px;
+      max-height: 600px; overflow-y: auto;
     }
     .header {
       display: flex;
@@ -73,6 +74,23 @@
       min-height: 26px;
       font-size: 11px; color: #64748b;
     }
+    .texture-tools {
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .texture-heading { font-size: 11px; font-weight: 600; color: #e2e8f0; }
+    .texture-status { font-size: 10px; color: #94a3b8; overflow-wrap: anywhere; }
+    .texture-actions { display: flex; gap: 7px; }
+    .texture-button {
+      flex: 1; padding: 6px 8px; border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 7px; background: rgba(51, 65, 85, 0.8); color: #e2e8f0;
+      font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .texture-button:hover { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
+    .texture-preview { width: 100%; max-height: 48px; object-fit: contain; border-radius: 6px; background: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%) 0 / 12px 12px; }
+    #textureInput { display: none; }
     #reloadBtn {
       display: none;
       background: #0ea5e9; color: #fff; border: none;
@@ -142,6 +160,25 @@
       <div class="switch"><div class="knob"></div></div>
     </div>
 
+    <div class="mod-card" data-mod="skidmarks">
+      <div class="mod-info">
+        <div class="mod-name">Skidmarks Texture</div>
+        <div class="mod-desc">Custom marks use full opacity; PNG cutouts stay transparent</div>
+      </div>
+      <div class="switch"><div class="knob"></div></div>
+    </div>
+
+    <div class="texture-tools">
+      <div class="texture-heading">Skidmarks image</div>
+      <div class="texture-status" id="textureStatus">Using the original DashCraft texture</div>
+      <img class="texture-preview" id="texturePreview" alt="Selected skidmarks texture" hidden />
+      <div class="texture-actions">
+        <button class="texture-button" id="chooseTextureBtn" type="button">Choose image</button>
+        <button class="texture-button" id="restoreTextureBtn" type="button">Restore original</button>
+      </div>
+      <input id="textureInput" type="file" accept="image/png,image/jpeg,image/webp" />
+    </div>
+  </div>
   <div class="footer">
     <span id="hintText">Toggle mods anytime</span>
     <button id="reloadBtn">Reload Tab</button>

@@ -43,7 +43,8 @@
         "Mods/mod-gridsize.js",
         "Mods/mod-skinunlocker.js",
         "Mods/mod-accounts.js",
-        "Mods/mod-audio.js"
+        "Mods/mod-audio.js",
+        "Mods/mod-skidmarks.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
