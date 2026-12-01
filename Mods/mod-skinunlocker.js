@@ -2,7 +2,7 @@
     "use strict";
     const Loader = window.__DCModLoader;
     if (!Loader) return;
-    const CARS_URL = "https://raw.githubusercontent.com/3lectr0Ninja/DashCraft.io-Mods/main/cars.json";
+    const CARS_URL = "https://raw.githubusercontent.com/techsubject/ModCraft/refs/heads/main/Mods/mod-car.json";
     Loader.registerFetchHook({
         modId: "skinunlocker",
         async onResponse(response, url) {
