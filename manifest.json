@@ -51,7 +51,8 @@
         "Mods/mod-accounts.js",
         "Mods/mod-audio.js",
         "Mods/mod-skidmarks.js",
-        "Mods/mod-smoke.js"
+        "Mods/mod-smoke.js",
+        "Mods/mod-ghosts.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
