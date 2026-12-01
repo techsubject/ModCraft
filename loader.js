@@ -3,7 +3,7 @@
   if (window.__DCModLoader) return;
 
   const STORAGE_KEY = "__dc_mod_loader_state";
-  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false, skidmarks: false};
+  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false, skidmarks: false, smoke: false};
 
   function readState() {
     try {
