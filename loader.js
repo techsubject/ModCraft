@@ -3,7 +3,7 @@
   if (window.__DCModLoader) return;
 
   const STORAGE_KEY = "__dc_mod_loader_state";
-  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false, skidmarks: false, smoke: false};
+  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false, skidmarks: false, smoke: false, ghosts: true};
 
   function readState() {
     try {
@@ -116,7 +116,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Tab") {
       e.preventDefault();
-      if (!Loader.isEnabled("overrider") && !Loader.isEnabled("audio")) return;
+      if (!Loader.isEnabled("overrider") && !Loader.isEnabled("audio") && !Loader.isEnabled("ghosts")) return;
       hubVisible = !hubVisible;
       const card = document.getElementById("dcHubCard");
       if (card) card.classList.toggle("dc-hidden", !hubVisible);
@@ -260,9 +260,11 @@
       <div class="dc-tabs">
         <button class="dc-tab active" data-tab="overrider">Track Overrider</button>
         <button class="dc-tab" data-tab="audio">Audio</button>
+        <button class="dc-tab" data-tab="ghosts">Ghosts</button>
       </div>
       <div class="dc-panel active" id="dcPanel-overrider"></div>
       <div class="dc-panel" id="dcPanel-audio"></div>
+      <div class="dc-panel" id="dcPanel-ghosts"></div>
     `;
 
     root.appendChild(card);
@@ -278,7 +280,7 @@
     });
 
     const syncVisibleTabs = (s) => {
-      const order = ["overrider", "audio"];
+      const order = ["overrider", "audio", "ghosts"];
       let firstEnabled = null;
       order.forEach((id) => {
         const enabled = Boolean(s[id]);
