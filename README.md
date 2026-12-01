@@ -8,5 +8,5 @@ A mod menu/loader for Dashcraft.io
  - Skin Unlocker by [3lectr0N!nj@](https://github.com/3lectr0ninja).
  - Account Switcher by [Phantomlnfinity](https://github.com/phantomlnfinity/).
  - Audio Override by [TheMoonIsCheese](https://github.com/themoonischeese/).
- - Skidmarks Texture by
-[TechSubject](https://github.com/techsubject/).
+ - Skidmarks Texture by [TechSubject](https://github.com/techsubject/).
+ - Rainbow Smoke by [TheMoonIsCheese](https://github.com/themoonischeese/).
