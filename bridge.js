@@ -1,7 +1,8 @@
 (() => {
   const STORAGE_KEY = "__dc_mod_loader_state";
   const SKIDMARKS_STORAGE_KEY = "__dc_skidmarks_data_url";
-  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false, skidmarks: false };
+  const DEFAULTS = { overrider: true, dashmap: false, gridsize: true, accounts: true, skinunlocker: false, audio: false, skidmarks: false, smoke: false};
+  document.documentElement.dataset.dcSmokeUrl = chrome.runtime.getURL("Assets/rainbow_smoke.png");
 
   function syncToPage(mods) {
     const merged = { ...DEFAULTS, ...(mods || {}) };
