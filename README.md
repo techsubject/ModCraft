@@ -10,3 +10,4 @@ A mod menu/loader for Dashcraft.io
  - Audio Override by [TheMoonIsCheese](https://github.com/themoonischeese/).
  - Skidmarks Texture by [TechSubject](https://github.com/techsubject/).
  - Rainbow Smoke by [TheMoonIsCheese](https://github.com/themoonischeese/).
+ - Ghost Loader by [TheMoonIsCheese](https://github.com/themoonischeese/).
