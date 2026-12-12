@@ -5,7 +5,9 @@ const DEFAULT_MODS = {
   accounts: true,
   skinunlocker: false,
   audio: false,
-  skidmarks: false
+  skidmarks: false,
+  smoke: false,
+  ghosts: true
 };
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;

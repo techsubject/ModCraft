@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "description": "Unified Mod Loader for DashCraft.io, featuring tools by TheMoonIsCheese, TechSubject, Phantomlnfinity, and 3lectr0N!nj@.",
   "icons": {
-    "128": "icon.png"
+    "128": "Assets/icon.png"
   },
   "action": {
-    "default_icon": "icon.png",
+    "default_icon": "Assets/icon.png",
     "default_title": "DashCraft Mod Loader",
     "default_popup": "popup.html"
   },
@@ -19,7 +19,8 @@
   "host_permissions": [
     "*://dashcraft.io/*",
     "*://*.dashcraft.io/*",
-    "https://raw.githubusercontent.com/*"
+    "https://raw.githubusercontent.com/*",
+    "https://*.myinstants.com/*"
   ],
   "declarative_net_request": {
     "rule_resources": [
@@ -33,6 +34,12 @@
   "background": {
     "service_worker": "background.js"
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["Assets/*", "Assets/catalog/*"],
+      "matches": ["*://dashcraft.io/*"]
+    }
+  ],
   "content_scripts": [
     {
       "matches": ["*://dashcraft.io/*"],
@@ -44,7 +51,9 @@
         "Mods/mod-skinunlocker.js",
         "Mods/mod-accounts.js",
         "Mods/mod-audio.js",
-        "Mods/mod-skidmarks.js"
+        "Mods/mod-skidmarks.js",
+        "Mods/mod-smoke.js",
+        "Mods/mod-ghosts.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"

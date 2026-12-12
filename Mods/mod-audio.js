@@ -42,6 +42,38 @@
     });
   }
 
+  async function getCatalogAudioAsset(assetId) {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("dc_mod_asset_catalog", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return new Promise((resolve, reject) => {
+      const request = db.transaction("assets", "readonly").objectStore("assets").get(assetId);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function dataUrlToBuffer(dataUrl) {
+    const match = /^data:audio\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/]+=*)$/i.exec(dataUrl || "");
+    if (!match) throw new Error("This catalog item has invalid audio data.");
+    const binary = atob(match[1]);
+    if (binary.length < 256) throw new Error("This catalog item is empty or incomplete.");
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+    return bytes.buffer;
+  }
+
+  function getAudioMime(buffer) {
+    const bytes = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 4));
+    if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) return "audio/mpeg";
+    if (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) return "audio/mpeg";
+    if (bytes[0] === 0x4f && bytes[1] === 0x67 && bytes[2] === 0x67 && bytes[3] === 0x53) return "audio/ogg";
+    if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) return "audio/wav";
+    return "application/octet-stream";
+  }
+
   // Load saved audio buffers into memory immediately on startup
   const readyPromise = openAudioDB()
     .then(
@@ -139,6 +171,7 @@
 
   Loader.registerFetchHook({
     modId: "audio",
+    observeWhenDisabled: true,
     async onResponse(response, url) {
       if (!/\.ogg(\?|$)/i.test(url)) return response;
 
@@ -150,24 +183,68 @@
         renderSoundList();
       }
 
+      if (!Loader.isEnabled("audio")) return response;
+
       const customBuffer = customAudioCache.get(soundName);
       if (!customBuffer) return response;
 
       return new Response(customBuffer.slice(0), {
         status: 200,
         statusText: "OK",
-        headers: { "Content-Type": "audio/ogg" }
+        headers: { "Content-Type": getAudioMime(customBuffer) }
       });
     }
   });
 
   const blobUrlCache = new Map();
 
+  async function resetSound(soundName) {
+    await readyPromise;
+    await dbDelete(soundName);
+    customAudioCache.delete(soundName);
+    const blobUrl = blobUrlCache.get(soundName);
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrlCache.delete(soundName);
+    renderSoundList();
+  }
+
+  window.__DCModAudio = {
+    getDetectedSounds() {
+      return [...discoveredSounds].sort();
+    },
+    async applyCatalogAsset(assetId, soundName) {
+      await readyPromise;
+      if (!discoveredSounds.has(soundName)) throw new Error("That DashCraft sound has not been detected yet.");
+      const asset = await getCatalogAudioAsset(assetId);
+      if (!asset || asset.kind !== "audio") throw new Error("The selected catalog audio could not be found.");
+      const buffer = dataUrlToBuffer(asset.dataUrl);
+      await dbPut(soundName, buffer);
+      customAudioCache.set(soundName, buffer);
+      const oldBlobUrl = blobUrlCache.get(soundName);
+      if (oldBlobUrl) URL.revokeObjectURL(oldBlobUrl);
+      blobUrlCache.delete(soundName);
+      renderSoundList();
+    },
+    resetSound,
+    async resetAllSounds() {
+      await readyPromise;
+      const names = [...customAudioCache.keys()];
+      await Promise.all(names.map((soundName) => dbDelete(soundName)));
+      names.forEach((soundName) => {
+        customAudioCache.delete(soundName);
+        const blobUrl = blobUrlCache.get(soundName);
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrlCache.delete(soundName);
+      });
+      renderSoundList();
+    }
+  };
+
   function getCustomBlobUrl(soundName) {
     const customBuffer = customAudioCache.get(soundName);
     if (!customBuffer) return null;
     if (!blobUrlCache.has(soundName)) {
-      blobUrlCache.set(soundName, URL.createObjectURL(new Blob([customBuffer], { type: "audio/ogg" })));
+      blobUrlCache.set(soundName, URL.createObjectURL(new Blob([customBuffer], { type: getAudioMime(customBuffer) })));
     }
     return blobUrlCache.get(soundName);
   }

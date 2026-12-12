@@ -1,0 +1,46 @@
+{
+    "defaultCar": 0,
+    "cars": [{
+        "id": 0,
+        "name": "Galileo"
+    }, {
+        "id": 9,
+        "name": "Helios"
+    }, {
+        "id": 8,
+        "name": "Ariel"
+    }, {
+        "id": 1,
+        "name": "Explorer"
+    }, {
+        "id": 4,
+        "name": "Juno"
+    }, {
+        "id": 3,
+        "name": "Cassini"
+    }, {
+        "id": 2,
+        "name": "Horizon"
+    }, {
+        "id": 11,
+        "name": "I-SS"
+    }, {
+        "id": 7,
+        "name": "Voyager"
+    }, {
+        "id": 6,
+        "name": "Venera"
+    }, {
+        "id": 5,
+        "name": "Pioneer"
+    }, {
+        "id": 10,
+        "name": "Skylab"
+    }, {
+        "id": 15,
+        "name": "Deep Impact"
+    }, {
+        "id": 16,
+        "name": "Astro"
+    }]
+}
