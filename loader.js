@@ -36,9 +36,9 @@
       stateListeners.add(fn);
       return () => stateListeners.delete(fn);
     },
-    registerFetchHook({ modId, onRequest, onResponse }) {
+    registerFetchHook({ modId, onRequest, onResponse, observeWhenDisabled = false }) {
       if (onRequest) requestHooks.push({ modId, fn: onRequest });
-      if (onResponse) responseHooks.push({ modId, fn: onResponse });
+      if (onResponse) responseHooks.push({ modId, fn: onResponse, observeWhenDisabled });
     },
     registerBundlePatcher(modId, patchFn) {
       bundlePatchers.push({ modId, fn: patchFn });
@@ -405,6 +405,10 @@
     const catalogFile = card.querySelector("#dcCatalogFile");
     let activeCatalogCategory = "all";
     let catalogReturnTab = "overrider";
+    const catalogSoundTargetRefreshers = new Set();
+    window.addEventListener("DC_AUDIO_SOUNDS_UPDATED", () => {
+      catalogSoundTargetRefreshers.forEach((refresh) => refresh());
+    });
     const setCatalogStatus = (text) => { catalogStatus.textContent = text; };
     const fileToDataUrl = (file) => new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -534,6 +538,7 @@
 
     const renderCatalog = async () => {
       const assets = await readAssets();
+      catalogSoundTargetRefreshers.clear();
       card.querySelectorAll(".dc-catalog-group[data-catalog-category]").forEach((group) => {
         group.hidden = activeCatalogCategory !== "all" && group.dataset.catalogCategory !== activeCatalogCategory;
       });
@@ -589,14 +594,22 @@
             const target = document.createElement("select");
             target.className = "dc-select";
             target.setAttribute("aria-label", "Choose a game sound for " + asset.name);
-            const placeholder = document.createElement("option");
-            placeholder.value = ""; placeholder.textContent = "Choose a detected game sound";
-            target.appendChild(placeholder);
-            const detected = window.__DCModAudio?.getDetectedSounds?.() || [];
-            detected.forEach((soundName) => {
-              const option = document.createElement("option");
-              option.value = soundName; option.textContent = soundName; target.appendChild(option);
-            });
+            const refreshSoundOptions = () => {
+              const selectedSound = target.value;
+              const sounds = window.__DCModAudio?.getDetectedSounds?.() || [];
+              target.replaceChildren();
+              const placeholder = document.createElement("option");
+              placeholder.value = ""; placeholder.textContent = "Choose a detected game sound";
+              target.appendChild(placeholder);
+              sounds.forEach((soundName) => {
+                const option = document.createElement("option");
+                option.value = soundName; option.textContent = soundName; target.appendChild(option);
+              });
+              if (sounds.includes(selectedSound)) target.value = selectedSound;
+              return sounds;
+            };
+            refreshSoundOptions();
+            catalogSoundTargetRefreshers.add(refreshSoundOptions);
             const apply = document.createElement("button");
             apply.type = "button"; apply.className = "dc-btn"; apply.textContent = "Apply";
             apply.addEventListener("click", async () => {
@@ -627,24 +640,13 @@
             useAsset.type = "button"; useAsset.className = "dc-btn"; useAsset.textContent = "Use asset";
             useAsset.setAttribute("aria-expanded", "false");
             useAsset.addEventListener("click", () => {
-              const sounds = window.__DCModAudio?.getDetectedSounds?.() || [];
-              if (!sounds.length) {
-                setCatalogStatus("Start DashCraft and play a sound first so it can be detected.");
-                return;
-              }
-              const selectedSound = target.value;
-              target.replaceChildren();
-              const chooseSound = document.createElement("option");
-              chooseSound.value = ""; chooseSound.textContent = "Choose a detected game sound";
-              target.appendChild(chooseSound);
-              sounds.forEach((soundName) => {
-                const option = document.createElement("option");
-                option.value = soundName; option.textContent = soundName; target.appendChild(option);
-              });
-              if (sounds.includes(selectedSound)) target.value = selectedSound;
               applyRow.classList.toggle("active");
               useAsset.setAttribute("aria-expanded", String(applyRow.classList.contains("active")));
-              if (applyRow.classList.contains("active")) target.focus();
+              const sounds = refreshSoundOptions();
+              if (applyRow.classList.contains("active")) {
+                if (!sounds.length) setCatalogStatus("Start a race and let its sounds load. The list will update automatically.");
+                target.focus();
+              }
             });
             if (remove) row.insertBefore(useAsset, remove);
             else row.appendChild(useAsset);

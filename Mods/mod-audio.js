@@ -97,11 +97,42 @@
   function getSoundKey(url) {
     try {
       const pathname = new URL(url, location.origin).pathname;
-      const filename = pathname.split("/").pop() || url;
+      const filename = decodeURIComponent(pathname.split("/").pop() || url);
       return filename.replace(/-[A-Za-z0-9_-]{8}(\.ogg)$/i, "$1");
     } catch {
       return url.split("/").pop()?.split("?")[0] || url;
     }
+  }
+
+  const oggUrlPattern = /\.ogg(?:[?#]|$)/i;
+
+  function markDetectedSound(soundName) {
+    if (!soundName || !/\.ogg$/i.test(soundName) || discoveredSounds.has(soundName)) return;
+    discoveredSounds.add(soundName);
+    renderSoundList();
+    window.dispatchEvent(new Event("DC_AUDIO_SOUNDS_UPDATED"));
+  }
+
+  function refreshDiscoveredSounds() {
+    let foundNewSound = false;
+    const addFromUrl = (url) => {
+      if (typeof url !== "string" || !oggUrlPattern.test(url)) return;
+      const soundName = getSoundKey(url);
+      if (!soundName || !/\.ogg$/i.test(soundName) || discoveredSounds.has(soundName)) return;
+      discoveredSounds.add(soundName);
+      foundNewSound = true;
+    };
+
+    performance.getEntriesByType("resource").forEach((entry) => addFromUrl(entry.name));
+    document.querySelectorAll("audio, audio source, video source").forEach((element) => {
+      addFromUrl(element.currentSrc || element.src || element.getAttribute("src"));
+    });
+
+    if (foundNewSound) {
+      renderSoundList();
+      window.dispatchEvent(new Event("DC_AUDIO_SOUNDS_UPDATED"));
+    }
+    return [...discoveredSounds].sort();
   }
 
   function renderSoundList() {
@@ -173,15 +204,12 @@
     modId: "audio",
     observeWhenDisabled: true,
     async onResponse(response, url) {
-      if (!/\.ogg(\?|$)/i.test(url)) return response;
+      if (!oggUrlPattern.test(url)) return response;
 
       await readyPromise;
 
       const soundName = getSoundKey(url);
-      if (!discoveredSounds.has(soundName)) {
-        discoveredSounds.add(soundName);
-        renderSoundList();
-      }
+      markDetectedSound(soundName);
 
       if (!Loader.isEnabled("audio")) return response;
 
@@ -210,7 +238,7 @@
 
   window.__DCModAudio = {
     getDetectedSounds() {
-      return [...discoveredSounds].sort();
+      return refreshDiscoveredSounds();
     },
     async applyCatalogAsset(assetId, soundName) {
       await readyPromise;
@@ -250,14 +278,49 @@
   }
 
   function handleMediaUrl(url) {
-    if (typeof url !== "string" || !/\.ogg(\?|$)/i.test(url)) return url;
+    if (typeof url !== "string" || !oggUrlPattern.test(url)) return url;
     const soundName = getSoundKey(url);
-    if (!discoveredSounds.has(soundName)) {
-      discoveredSounds.add(soundName);
-      renderSoundList();
-    }
+    markDetectedSound(soundName);
     return getCustomBlobUrl(soundName) || url;
   }
+
+  const xhrSoundNames = new WeakMap();
+  const originalXhrOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (...args) {
+    const requestUrl = String(args[1] || "");
+    if (oggUrlPattern.test(requestUrl)) {
+      const soundName = getSoundKey(requestUrl);
+      xhrSoundNames.set(this, soundName);
+      markDetectedSound(soundName);
+    } else {
+      xhrSoundNames.delete(this);
+    }
+    return originalXhrOpen.apply(this, args);
+  };
+
+  const originalXhrResponse = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, "response");
+  if (originalXhrResponse?.get && originalXhrResponse.configurable) {
+    Object.defineProperty(XMLHttpRequest.prototype, "response", {
+      get() {
+        const soundName = xhrSoundNames.get(this);
+        const customBuffer = soundName && Loader.isEnabled("audio") ? customAudioCache.get(soundName) : null;
+        if (customBuffer && this.readyState === XMLHttpRequest.DONE) {
+          if (this.responseType === "arraybuffer") return customBuffer.slice(0);
+          if (this.responseType === "blob") return new Blob([customBuffer], { type: getAudioMime(customBuffer) });
+        }
+        return originalXhrResponse.get.call(this);
+      },
+      configurable: true
+    });
+  }
+
+  const originalXhrGetResponseHeader = XMLHttpRequest.prototype.getResponseHeader;
+  XMLHttpRequest.prototype.getResponseHeader = function (name) {
+    const soundName = xhrSoundNames.get(this);
+    const customBuffer = soundName && Loader.isEnabled("audio") ? customAudioCache.get(soundName) : null;
+    if (customBuffer && String(name).toLowerCase() === "content-type") return getAudioMime(customBuffer);
+    return originalXhrGetResponseHeader.call(this, name);
+  };
 
   const origSrcDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
   if (origSrcDescriptor?.set) {
